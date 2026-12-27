@@ -4,10 +4,12 @@ flowchart LR
     API --> GUARD["Guard\napp/guards.py"]
     API --> RET["Retriever\nmultilingual-e5-small"]
     RET --> Q[( "Qdrant embedded\n data/qdrant" )]
-    API --> LLM["Qwen3-0.6B\ntransformers, CPU"]
+    API -->|"HTTP /completion :8080"| LLM["llama-server\nQwen3-4B GGUF Q4_K_M"]
     API --> VER["Verifier\nвторой проход по 1 фрагменту"]
     API --> DB[( "SQLite\ndata/service.db" )]
     CORP["corpus/*.md\n6 документов"] --> IDX["scripts/build_index.py"]
     IDX --> Q
+    HF[("Hugging Face\nQwen3-4B-Q4_K_M.gguf\nmultilingual-e5-small")] -.->|"первый запуск"| LLM
+    HF -.-> RET
     EVAL["eval/evaluate.py\n34 вопроса с эталонами"] -->|"HTTP /ask"| API
     EVAL --> ML["MLflow\nmlruns + mlflow/export"]
