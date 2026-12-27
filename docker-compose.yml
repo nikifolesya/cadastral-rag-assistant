@@ -1,0 +1,40 @@
+services:
+  api:
+    build: .
+    command: uvicorn app.api:app --host 0.0.0.0 --port 8000
+    environment:
+      DATA_DIR: /app/data
+      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen3-0.6B}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
+      DEVICE: ${DEVICE:-cpu}
+      TOP_K: ${TOP_K:-5}
+      MAX_NEW_TOKENS: ${MAX_NEW_TOKENS:-64}
+      VERIFIER_ENABLED: ${VERIFIER_ENABLED:-1}
+      GUARD_ENABLED: ${GUARD_ENABLED:-1}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-file:/app/mlruns}
+    volumes:
+      - app_data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  ui:
+    build: .
+    command: streamlit run app/ui.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  app_data:
+  hf_cache:
