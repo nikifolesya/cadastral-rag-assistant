@@ -1,0 +1,11 @@
+data/
+mlruns/
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+coverage.xml
+htmlcov/
