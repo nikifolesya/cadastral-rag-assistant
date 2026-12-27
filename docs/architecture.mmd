@@ -1,0 +1,13 @@
+flowchart LR
+    U["Пользователь"] --> UI["Streamlit UI\napp/ui.py :8501"]
+    UI -->|"HTTP JSON\n/ask /metrics /requests /feedback"| API["FastAPI inference\napp/api.py :8000"]
+    API --> GUARD["Guard\napp/guards.py"]
+    API --> RET["Retriever\nmultilingual-e5-small"]
+    RET --> Q[( "Qdrant embedded\n data/qdrant" )]
+    API --> LLM["Qwen3-0.6B\ntransformers, CPU"]
+    API --> VER["Verifier\nвторой проход по 1 фрагменту"]
+    API --> DB[( "SQLite\ndata/service.db" )]
+    CORP["corpus/*.md\n6 документов"] --> IDX["scripts/build_index.py"]
+    IDX --> Q
+    EVAL["eval/evaluate.py\n34 вопроса с эталонами"] -->|"HTTP /ask"| API
+    EVAL --> ML["MLflow\nmlruns + mlflow/export"]
