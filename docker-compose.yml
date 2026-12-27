@@ -1,10 +1,37 @@
 services:
+  llm:
+    build:
+      context: .
+      dockerfile: Dockerfile.llm
+    command:
+      - "-hf"
+      - "${LLM_MODEL:-Qwen/Qwen3-4B-GGUF:Q4_K_M}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--ctx-size"
+      - "4096"
+      - "--parallel"
+      - "1"
+      - "--cache-ram"
+      - "0"
+    environment:
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    ports:
+      - "8080:8080"
+
   api:
     build: .
     command: uvicorn app.api:app --host 0.0.0.0 --port 8000
     environment:
       DATA_DIR: /app/data
-      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen3-0.6B}
+      LLM_BACKEND: llama_server
+      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen3-4B-GGUF:Q4_K_M}
+      LLM_TOKENIZER_MODEL: ${LLM_TOKENIZER_MODEL:-Qwen/Qwen3-4B}
+      LLM_SERVER_URL: http://llm:8080
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
       DEVICE: ${DEVICE:-cpu}
       TOP_K: ${TOP_K:-5}
@@ -17,12 +44,14 @@ services:
       - hf_cache:/root/.cache/huggingface
     ports:
       - "8000:8000"
+    depends_on:
+      - llm
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
       interval: 15s
       timeout: 5s
-      retries: 20
-      start_period: 120s
+      retries: 30
+      start_period: 300s
 
   ui:
     build: .

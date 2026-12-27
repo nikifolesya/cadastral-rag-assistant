@@ -31,7 +31,10 @@ class Settings:
     db_path: Path = ROOT_DIR / "data" / "service.db"
     qdrant_path: Path = ROOT_DIR / "data" / "qdrant"
     qdrant_collection: str = "cadastral_docs"
-    llm_model: str = "Qwen/Qwen3-0.6B"
+    llm_backend: str = "llama_server"
+    llm_model: str = "Qwen/Qwen3-4B-GGUF:Q4_K_M"
+    llm_tokenizer_model: str = "Qwen/Qwen3-4B"
+    llm_server_url: str = "http://127.0.0.1:8080"
     embedding_model: str = "intfloat/multilingual-e5-small"
     device: str = "cpu"
     top_k: int = 5
@@ -43,6 +46,15 @@ class Settings:
     mlflow_tracking_uri: str = "file:./mlruns"
     mlflow_experiment: str = "cadastral-rag"
 
+    @property
+    def llm_repo(self) -> str:
+        return self.llm_model.split(":", 1)[0]
+
+    @property
+    def llm_quant(self) -> str:
+        parts = self.llm_model.split(":", 1)
+        return parts[1] if len(parts) > 1 else "Q4_K_M"
+
     @classmethod
     def from_env(cls) -> "Settings":
         data_dir = _resolve(os.environ.get("DATA_DIR", "data"))
@@ -53,7 +65,16 @@ class Settings:
             db_path=_resolve(os.environ.get("DB_PATH", str(data_dir / "service.db"))),
             qdrant_path=_resolve(os.environ.get("QDRANT_PATH", str(data_dir / "qdrant"))),
             qdrant_collection=os.environ.get("QDRANT_COLLECTION", "cadastral_docs"),
-            llm_model=os.environ.get("LLM_MODEL", "Qwen/Qwen3-0.6B"),
+            llm_backend=os.environ.get("LLM_BACKEND", "llama_server"),
+            llm_model=os.environ.get(
+                "LLM_MODEL", "Qwen/Qwen3-4B-GGUF:Q4_K_M",
+            ),
+            llm_tokenizer_model=os.environ.get(
+                "LLM_TOKENIZER_MODEL", "Qwen/Qwen3-4B",
+            ),
+            llm_server_url=os.environ.get(
+                "LLM_SERVER_URL", "http://127.0.0.1:8080",
+            ),
             embedding_model=os.environ.get(
                 "EMBEDDING_MODEL", "intfloat/multilingual-e5-small",
             ),

@@ -23,12 +23,14 @@ class RAGPipeline:
         self.model_name = getattr(llm, "model_name", settings.llm_model)
 
     def retrieve(self, question: str, k: Optional[int] = None) -> list[dict]:
+        """Находит top-k ближайших фрагментов корпуса по косинусной близости."""
         top_k = k or self.settings.top_k
         vector = self.embedder.encode([question], prefix="query: ")[0]
         return self.store.search(vector, top_k)
 
     def ask(self, question: str, verify: Optional[bool] = None,
             log: bool = True) -> AskResponse:
+        """Отвечает на вопрос, при необходимости выполняя второй проход проверки."""
         started = time.perf_counter()
         verify_enabled = (
             self.settings.verifier_enabled if verify is None else bool(verify)

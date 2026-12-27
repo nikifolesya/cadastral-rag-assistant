@@ -23,7 +23,7 @@ def make_client(tmp_path, fake_llm_cls, responses):
         data_dir=tmp_path / "data",
         db_path=tmp_path / "data" / "service.db",
         corpus_dir=ROOT / "corpus",
-        llm_model="Qwen/Qwen3-0.6B",
+        llm_model="Qwen/Qwen3-4B-GGUF:Q4_K_M",
         embedding_model="intfloat/multilingual-e5-small",
     )
     embedder = HashingEmbedder(256)

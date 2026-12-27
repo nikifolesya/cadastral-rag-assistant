@@ -64,3 +64,7 @@ class HealthResponse(BaseModel):
     embedding_model: str
     chunks: int
     verifier_enabled: bool
+    llm_backend: str = "llama_server"
+    top_k: int = 5
+    max_new_tokens: int = 64
+    guard_enabled: bool = True

@@ -128,6 +128,7 @@ class SQLiteStorage:
         return dict(row) if row else None
 
     def list_requests(self, limit: int = 20) -> List[dict]:
+        """Возвращает последние запросы журнала в обратном хронологическом порядке."""
         with self._lock:
             rows = self._connection.execute(
                 """
@@ -140,6 +141,7 @@ class SQLiteStorage:
         return [dict(row) for row in rows]
 
     def service_metrics(self) -> dict:
+        """Считает эксплуатационные метрики по журналу запросов."""
         with self._lock:
             rows = self._connection.execute(
                 """

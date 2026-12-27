@@ -1,0 +1,5 @@
+FROM ghcr.io/ggml-org/llama.cpp:server
+
+# Образ уже содержит llama-server. Модель GGUF скачивается при первом старте
+# аргументом -hf Qwen/Qwen3-4B-GGUF:Q4_K_M в docker-compose.yml.
+ENTRYPOINT ["/app/llama-server"]

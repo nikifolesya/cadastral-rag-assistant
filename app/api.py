@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings
-from app.llm import TransformersLLM
+from app.llm import LlamaServerLLM, TransformersLLM
 from app.embeddings import E5Embedder
 from app.indexing import ensure_index
 from app.rag import RAGPipeline
@@ -24,18 +24,28 @@ from app.vector_store import QdrantVectorStore
 
 
 def build_default_pipeline(settings: Settings):
-    """Создает реальные компоненты: e5, Qdrant, Qwen3 и SQLite."""
+    """Создает реальные компоненты: e5, Qdrant, llama-server/Qwen3 и SQLite."""
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     embedder = E5Embedder(settings.embedding_model, device=settings.device)
     store = QdrantVectorStore(
         settings.qdrant_path, collection=settings.qdrant_collection,
     )
     ensure_index(settings, embedder, store)
-    llm = TransformersLLM(
-        settings.llm_model,
-        device=settings.device,
-        max_new_tokens=settings.max_new_tokens,
-    )
+    if settings.llm_backend == "transformers":
+        llm = TransformersLLM(
+            settings.llm_tokenizer_model,
+            device=settings.device,
+            max_new_tokens=settings.max_new_tokens,
+        )
+    else:
+        llm = LlamaServerLLM(
+            model_name=settings.llm_model,
+            server_url=settings.llm_server_url,
+            tokenizer_model=settings.llm_tokenizer_model,
+            max_new_tokens=settings.max_new_tokens,
+            timeout=120.0,
+            wait_timeout=300.0,
+        )
     storage = SQLiteStorage(settings.db_path)
     pipeline = RAGPipeline(settings, embedder, store, llm, storage)
     return pipeline, storage
@@ -46,6 +56,7 @@ def create_app(
     pipeline: Optional[RAGPipeline] = None,
     storage: Optional[SQLiteStorage] = None,
 ) -> FastAPI:
+    """Создаёт FastAPI-приложение; для тестов можно передать готовые компоненты."""
     current_settings = settings or Settings.from_env()
 
     @asynccontextmanager
@@ -86,6 +97,10 @@ def create_app(
             embedding_model=current_settings.embedding_model,
             chunks=int(chunks),
             verifier_enabled=current_settings.verifier_enabled,
+            llm_backend=current_settings.llm_backend,
+            top_k=current_settings.top_k,
+            max_new_tokens=current_settings.max_new_tokens,
+            guard_enabled=current_settings.guard_enabled,
         )
 
     @application.post("/ask", response_model=AskResponse)

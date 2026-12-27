@@ -129,8 +129,12 @@ def log_to_mlflow(args, metrics: dict, health: dict, output_path: Path) -> str |
     mlflow.set_experiment(args.experiment)
     with mlflow.start_run(run_name=args.run_name) as run:
         mlflow.log_params({
+            "llm_backend": health.get("llm_backend", ""),
             "llm_model": health.get("llm_model", ""),
             "embedding_model": health.get("embedding_model", ""),
+            "top_k": health.get("top_k"),
+            "max_new_tokens": health.get("max_new_tokens"),
+            "guard_enabled": health.get("guard_enabled"),
             "verifier_enabled": health.get("verifier_enabled"),
             "chunks": health.get("chunks"),
             "questions": metrics["n_questions"],
