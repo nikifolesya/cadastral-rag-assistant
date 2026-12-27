@@ -4,8 +4,8 @@ Tracking URI: `file:./mlruns` (локальный запуск: `mlflow ui --bac
 
 | Run | final_correct | raw_correct | final_fabricated | raw_fabricated | refusal_correct | refusal_wrong | verifier_precision | verifier_recall | retrieval_hit_rate | avg_latency_ms | p95_latency_ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline-verifier-on | 0.3333 | 0.5000 | 0.1176 | 0.3824 | 0.8000 | 0.5833 | 0.6923 | 0.6923 | 1.0000 | 1852.59 | 3525.95 |
-| baseline-verifier-off | 0.5000 | 0.5000 | 0.3824 | 0.3824 | 0.7000 | 0.0833 | — | — | 1.0000 | 1247.15 | 2251.78 |
+| qwen3-4b-verifier-on | 0.7917 | 0.8333 | 0.0588 | 0.0882 | 1.0000 | 0.1250 | 0.5000 | 0.5000 | 1.0000 | 2121.96 | 3160.06 |
+| qwen3-4b-verifier-off | 0.8333 | 0.8333 | 0.0882 | 0.0882 | 1.0000 | 0.0417 | — | — | 1.0000 | 1609.35 | 2066.37 |
 
 Запуск MLflow UI: `mlflow ui --backend-store-uri file:./mlruns`.
 
