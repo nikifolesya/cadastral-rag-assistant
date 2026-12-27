@@ -23,6 +23,7 @@ class AskResponse(BaseModel):
     question: str
     answer: Optional[str] = None
     verified_answer: Optional[str] = None
+    source: Optional[int] = None
     verdict: str = ""
     sources: List[SourceChunk] = Field(default_factory=list)
     raw: str = ""
