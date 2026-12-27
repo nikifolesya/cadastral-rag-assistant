@@ -24,7 +24,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 eval:
-	$(PYTHON) scripts/run_eval.py --api-url http://localhost:$(API_PORT)
+	$(PYTHON) eval/evaluate.py --api-url http://localhost:$(API_PORT)
 
 docker-up:
 	docker compose up --build

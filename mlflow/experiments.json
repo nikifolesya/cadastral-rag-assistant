@@ -1,0 +1,66 @@
+[
+   {
+      "run_id": "652fc36c8e974b7db1c521344a64ef76",
+      "run_name": "baseline-verifier-on",
+      "status": "FINISHED",
+      "params": {
+         "chunks": "28",
+         "embedding_model": "intfloat/multilingual-e5-small",
+         "llm_model": "Qwen/Qwen3-0.6B",
+         "verifier_enabled": "True",
+         "questions": "34"
+      },
+      "metrics": {
+         "raw_correct": 0.5,
+         "total_output_tokens": 1117.0,
+         "avg_latency_ms": 1852.59,
+         "final_fabricated": 0.1176,
+         "retrieval_hit_rate": 1.0,
+         "final_refusal_wrong": 0.5833,
+         "raw_refusal_correct": 0.7,
+         "raw_invalid": 0.0,
+         "verifier_recall": 0.6923,
+         "raw_fabricated": 0.3824,
+         "verifier_flagged": 13.0,
+         "p95_latency_ms": 3525.95,
+         "raw_refusal_wrong": 0.0833,
+         "final_invalid": 0.0,
+         "final_refusal_correct": 0.8,
+         "verifier_precision": 0.6923,
+         "verifier_checked": 25.0,
+         "final_correct": 0.3333,
+         "total_prompt_tokens": 34332.0
+      }
+   },
+   {
+      "run_id": "81f82c0ac87f44d7a4a6d88ef391784f",
+      "run_name": "baseline-verifier-off",
+      "status": "FINISHED",
+      "params": {
+         "chunks": "28",
+         "embedding_model": "intfloat/multilingual-e5-small",
+         "llm_model": "Qwen/Qwen3-0.6B",
+         "verifier_enabled": "False",
+         "questions": "34"
+      },
+      "metrics": {
+         "raw_correct": 0.5,
+         "total_output_tokens": 623.0,
+         "avg_latency_ms": 1247.15,
+         "final_fabricated": 0.3824,
+         "retrieval_hit_rate": 1.0,
+         "final_refusal_wrong": 0.0833,
+         "raw_refusal_correct": 0.7,
+         "raw_invalid": 0.0,
+         "raw_fabricated": 0.3824,
+         "verifier_flagged": 0.0,
+         "p95_latency_ms": 2251.78,
+         "raw_refusal_wrong": 0.0833,
+         "final_invalid": 0.0,
+         "final_refusal_correct": 0.7,
+         "verifier_checked": 0.0,
+         "final_correct": 0.5,
+         "total_prompt_tokens": 27264.0
+      }
+   }
+]
